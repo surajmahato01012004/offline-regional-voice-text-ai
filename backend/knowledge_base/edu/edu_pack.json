@@ -1,0 +1,54 @@
+[
+  {
+    "doc_key": "edu-percentage-math-hi",
+    "domain": "edu",
+    "language": "hi",
+    "title": "प्रतिशत (Percentage) और ब्याज की आसान गणना",
+    "source_name": "ग्रामीण आधारभूत गणित पुस्तिका",
+    "version": "1.0.0",
+    "keywords": "प्रतिशत गणित ब्याज हिसाब percentage math simple interest",
+    "chunks": [
+      "प्रतिशत का मतलब 'प्रति सौ' (per 100) होता है। किसी संख्या का X% निकालने के लिए संख्या को X से गुणा करें और 100 से भाग दें। उदाहरण: 500 का 10% = (500 × 10) / 100 = 50।",
+      "साधारण ब्याज (Simple Interest) = (मूलधन × दर × समय) / 100। हमेशा देखें कि ब्याज दर सालाना है या मासिक, ताकि कर्ज का सही हिसाब पता चले।"
+    ]
+  },
+  {
+    "doc_key": "edu-photosynthesis-bn",
+    "domain": "edu",
+    "language": "bn",
+    "title": "সালোকসংশ্লেষ (Photosynthesis) কী — সহজ ব্যাখ্যা",
+    "source_name": "গ্রামীণ বিজ্ঞান শিক্ষা সংকলন",
+    "version": "1.0.0",
+    "keywords": "সালোকসংশ্লেষ গাছ খাদ্য বিজ্ঞান photosynthesis plant light",
+    "chunks": [
+      "সালোকসংশ্লেষ হলো এমন একটি প্রক্রিয়া যার মাধ্যমে সবুজ গাছপালা সূর্যের আলো, বাতাসের কার্বন ডাই-অক্সাইড এবং মাটির জল ব্যবহার করে নিজের খাদ্য (শর্করা) তৈরি করে।",
+      "এই প্রক্রিয়ায় গাছের পাতার ক্লোরোফিল সাহায্য করে এবং উপজাত হিসেবে অক্সিজেন গ্যাস বাতাসে ছাড়ে, যা মানুষ ও প্রাণীর শ্বাস নেওয়ার জন্য অপরিহার্য।"
+    ]
+  },
+  {
+    "doc_key": "edu-digital-safety-en",
+    "domain": "edu",
+    "language": "en",
+    "title": "Digital & Banking Safety: Avoiding OTP Fraud",
+    "source_name": "Community Digital Literacy Pack",
+    "version": "1.0.0",
+    "keywords": "otp scam fraud bank upi pin literacy safety",
+    "chunks": [
+      "Never share your bank OTP, ATM PIN, or UPI PIN with anyone on phone calls, SMS, or WhatsApp—even if the caller claims to be from a bank, government office, or lottery.",
+      "To receive money via UPI, you NEVER need to enter your UPI PIN or scan a QR code. Only enter your PIN when sending money out of your account."
+    ]
+  },
+  {
+    "doc_key": "edu-clean-water-ur",
+    "domain": "edu",
+    "language": "ur",
+    "title": "صاف پینے کا پانی اور روزمرہ کی صفائی (بنیادی تعلیم)",
+    "source_name": "کمیونٹی ہیلتھ و لٹریسی گائیڈ",
+    "version": "1.0.0",
+    "keywords": "صاف پانی ابالنا ہاتھ دھونا صفائی clean water hygiene",
+    "chunks": [
+      "پینے کے پانی کو جراثیم سے پاک کرنے کا سب سے آسان طریقہ یہ ہے کہ پانی کو کم از کم 1 منٹ تک ابال کر صاف ڈھکے ہوئے برتن میں ٹھنڈا کریں۔",
+      "کھانا پکانے، کھانے سے پہلے اور بیت الخلا کے استعمال کے بعد صابن اور صاف پانی سے کم از کم 20 سیکنڈ تک ہاتھ دھونا پیٹ کی زیادہ تر بیماریوں سے بچاتا ہے۔"
+    ]
+  }
+]

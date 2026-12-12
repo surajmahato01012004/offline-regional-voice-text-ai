@@ -1,0 +1,80 @@
+[
+  {
+    "doc_key": "agri-paddy-brown-spot-hi",
+    "domain": "agri",
+    "language": "hi",
+    "title": "धान में भूरे धब्बे (Brown Spot) की पहचान और बचाव",
+    "source_name": "ICAR / राज्य कृषि सलाहकार मार्गदर्शिका",
+    "version": "1.0.0",
+    "keywords": "धान पत्तियों भूरे धब्बे पीले रोग paddy brown spot leaf dhan",
+    "chunks": [
+      "लक्षण: धान की पत्तियों पर छोटे, गोल या अंडाकार भूरे रंग के धब्बे दिखाई देते हैं, जिनके चारों ओर हल्का पीला घेरा हो सकता है। यह समस्या अक्सर पोषक तत्वों (विशेषकर पोटाश और जिंक) की कमी या अधिक नमी में बढ़ती है।",
+      "सुरक्षित प्रबंधन: खेत में जल निकासी सुधारें और लगातार पानी न भरें। संतुलित मात्रा में पोटाश और जिंक का उपयोग करें। बुवाई से पहले प्रमाणित बीज उपचार जरूरी है। किसी भी रासायनिक छिड़काव की सटीक मात्रा के लिए नजदीकी कृषि विज्ञान केंद्र (KVK) या कृषि अधिकारी से सलाह लें।"
+    ]
+  },
+  {
+    "doc_key": "agri-paddy-brown-spot-bn",
+    "domain": "agri",
+    "language": "bn",
+    "title": "ধানের বাদামী দাগ রোগ (Brown Spot) চেনার উপায় ও প্রতিকার",
+    "source_name": "স্থানীয় কৃষি সম্প্রসারণ নির্দেশিকা",
+    "version": "1.0.0",
+    "keywords": "ধান পাতা বাদামী দাগ হলুদ রোগ paddy brown spot dhan",
+    "chunks": [
+      "লক্ষণ: ধানের পাতায় ছোট ডিম্বাকৃতি বাদামী দাগ দেখা যায় এবং চারপাশে হালকা হলুদ আভা থাকতে পারে। মাটিতে পটাশ ও জিংকের ঘাটতি হলে এই রোগ বেশি হয়।",
+      "সুরক্ষিত ব্যবস্থা: জমিতে অতিরিক্ত জল জমতে দেবেন না। সুষম মাত্রায় পটাশ ও জিংক সার প্রয়োগ করুন এবং সুস্থ বীজ শোধন করে বপন করুন। সঠিক কীটনাশক বা ছত্রাকনাশকের মাত্রার জন্য নিকটবর্তী কৃষি অফিস বা KVK-এর পরামর্শ নিন।"
+    ]
+  },
+  {
+    "doc_key": "agri-paddy-brown-spot-ur",
+    "domain": "agri",
+    "language": "ur",
+    "title": "دھان کے پتوں پر بھورے دھبوں (Brown Spot) کی شناخت اور بچاؤ",
+    "source_name": "مقامی زرعی مشاورتی گائیڈ",
+    "version": "1.0.0",
+    "keywords": "دھان پتے بھورے دھبے بیماری paddy brown spot",
+    "chunks": [
+      "علامات: دھان کے پتوں پر چھوٹے گول یا بیضوی بھورے دھبے ظاہر ہوتے ہیں جن کے گرد ہلکا پیلا ہالہ ہو سکتا ہے۔ یہ مرض اکثر پوٹاش اور زنک کی کمی سے بڑھتا ہے۔",
+      "محفوظ انتظام: کھیت میں پانی کی نکاسی بہتر رکھیں، متوازن کھاد (پوٹاش اور زنک) استعمال کریں، اور بوائی سے پہلے تصدیق شدہ بیج کا علاج کریں۔ کسی بھی دوا کے چھڑکاؤ کی درست مقدار کے لیے قریبی زرعی مرکز (KVK) سے مشورہ کریں۔"
+    ]
+  },
+  {
+    "doc_key": "agri-paddy-brown-spot-en",
+    "domain": "agri",
+    "language": "en",
+    "title": "Paddy Brown Spot Identification and Safe Management",
+    "source_name": "ICAR / Rural Extension Guide",
+    "version": "1.0.0",
+    "keywords": "paddy rice brown spot yellow leaves potassium zinc kvk",
+    "chunks": [
+      "Symptoms: Small oval or circular brown spots appear on paddy leaves, often surrounded by a pale yellow halo. It commonly worsens when soil lacks potassium or zinc or under water-stressed conditions.",
+      "Safe Management: Improve field drainage, apply balanced potassium and zinc nutrients based on soil testing, and use treated certified seeds. Always consult your nearest Krishi Vigyan Kendra (KVK) or agriculture officer before choosing chemical fungicide dosages."
+    ]
+  },
+  {
+    "doc_key": "agri-soil-moisture-drip-en",
+    "domain": "agri",
+    "language": "en",
+    "title": "Water Conservation & Soil Health Basics for Small Farms",
+    "source_name": "Rural Agronomy Handbook",
+    "version": "1.0.0",
+    "keywords": "soil moisture mulch compost irrigation water conservation kharif rabi",
+    "chunks": [
+      "Use organic mulching (dry straw or crop residue) around plant roots to reduce evaporation by up to 30% during dry spells.",
+      "Add well-decomposed farmyard manure or vermicompost before sowing to improve water retention and soil microbial health. Irrigate early morning or late evening to minimize water loss."
+    ]
+  },
+  {
+    "doc_key": "agri-pmkisan-hi",
+    "domain": "agri",
+    "language": "hi",
+    "title": "पीएम-किसान (PM-KISAN) सम्मान निधि की बुनियादी जानकारी",
+    "source_name": "ग्रामीण कृषि सूचना संकलन",
+    "version": "1.0.0",
+    "keywords": "पीएम किसान सम्मान निधि ekyc बैंक खाता किस्त pm kisan",
+    "chunks": [
+      "पात्र छोटे और सीमांत किसान परिवारों को तीन समान किस्तों में सहायता राशि सीधे बैंक खाते (DBT) में मिलती है। लाभ जारी रखने के लिए आधार से लिंक बैंक खाता और e-KYC पूरा होना आवश्यक है।",
+      "यदि किस्त रुकी है, तो नजदीकी कॉमन सर्विस सेंटर (CSC) या पंचायत कार्यालय में आधार, भूमि दस्तावेज़ और बैंक पासबुक के साथ e-KYC और लैंड सीडिंग की जांच कराएं।"
+    ]
+  }
+]

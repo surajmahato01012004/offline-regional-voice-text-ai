@@ -1,0 +1,80 @@
+[
+  {
+    "doc_key": "health-ors-dehydration-hi",
+    "domain": "health",
+    "language": "hi",
+    "title": "दस्त और पानी की कमी (ORS घोल बनाने की सही विधि)",
+    "source_name": "WHO / राष्ट्रीय स्वास्थ्य मिशन प्राथमिक उपचार गाइड",
+    "version": "1.0.0",
+    "keywords": "दस्त उल्टी पानी कमी ओआरएस ors dehydration diarrhea fever",
+    "chunks": [
+      "ORS बनाने की विधि: 1 लीटर साफ (उबालकर ठंडा किए हुए) पानी में 1 पूरा पैकेट ORS अच्छी तरह घोलें। 24 घंटे से पुराना घोल इस्तेमाल न करें। बच्चे या मरीज को हर बार दस्त के बाद थोड़ा-थोड़ा घूंट पिलाते रहें।",
+      "खतरे के लक्षण (तुरंत अस्पताल/PHC जाएं या 108 पर कॉल करें): लगातार उल्टी होना, पानी बिल्कुल न पी पाना, अत्यधिक सुस्ती/बेहोशी, धँसी हुई आँखें, या मल में खून आना।"
+    ]
+  },
+  {
+    "doc_key": "health-ors-dehydration-bn",
+    "domain": "health",
+    "language": "bn",
+    "title": "ডায়রিয়া ও জলের ঘাটতি (ORS তৈরি ও প্রাথমিক যত্ন)",
+    "source_name": "WHO / গ্রামীণ প্রাথমিক চিকিৎসা নির্দেশিকা",
+    "version": "1.0.0",
+    "keywords": "ডায়রিয়া বমি জ্বর ওআরএস জল ors dehydration diarrhea fever",
+    "chunks": [
+      "ORS তৈরির নিয়ম: ১ লিটার পরিষ্কার (ফুটিয়ে ঠান্ডা করা) জলে ১টি সম্পূর্ণ ORS প্যাকেট ভালোভাবে মিশিয়ে নিন। ২৪ ঘণ্টার বেশি পুরনো দ্রবণ ব্যবহার করবেন না। বারে বারে অল্প অল্প করে পান করান।",
+      "বিপদের লক্ষণ (অবিলম্বে PHC/হাসপাতালে যান বা ১০৮-এ কল করুন): বারবার বমি হওয়া, কোনো তরল পান করতে না পারা, অতিরিক্ত ঝিমুনি বা অজ্ঞান হওয়া, চোখ বসে যাওয়া, অথবা মলের সাথে রক্ত আসা।"
+    ]
+  },
+  {
+    "doc_key": "health-ors-dehydration-ur",
+    "domain": "health",
+    "language": "ur",
+    "title": "اسہال اور پانی کی کمی (ORS بنانے کا صحیح طریقہ)",
+    "source_name": "WHO / بنیادی طبی امداد گائیڈ",
+    "version": "1.0.0",
+    "keywords": "اسہال قے بخار او آر ایس ors dehydration diarrhea",
+    "chunks": [
+      "او آر ایس بنانے کا طریقہ: 1 لیٹر صاف (ابال کر ٹھنڈے کیے گئے) پانی میں 1 پورا ORS پیکٹ اچھی طرح گھولیں۔ 24 گھنٹے سے پرانا محلول استعمال نہ کریں اور مریض کو تھوڑا تھوڑا کر کے پلاتے رہیں۔",
+      "خطرے کی علامات (فوری قریبی ہسپتال/PHC جائیں یا 108/112 پر کال کریں): مسلسل قے، پانی بالکل نہ پی پانا، شدید غنودگی یا بے ہوشی، یا پاخانے میں خون آنا۔"
+    ]
+  },
+  {
+    "doc_key": "health-ors-dehydration-en",
+    "domain": "health",
+    "language": "en",
+    "title": "Diarrhea, Fever Hydration & Safe ORS Preparation",
+    "source_name": "WHO / Primary First-Aid Handbook",
+    "version": "1.0.0",
+    "keywords": "ors dehydration diarrhea vomiting fever child hydration phc 108",
+    "chunks": [
+      "How to prepare ORS: Dissolve 1 full packet of ORS in 1 liter of clean (boiled and cooled) drinking water. Discard unused solution after 24 hours. Give small, frequent sips after every loose stool.",
+      "Danger signs requiring immediate PHC/hospital care (call 108/112): inability to drink or keep fluids down, repeated vomiting, extreme drowsiness or unconsciousness, sunken eyes, high fever in infants, or blood in stool."
+    ]
+  },
+  {
+    "doc_key": "health-snakebite-firstaid-en",
+    "domain": "health",
+    "language": "en",
+    "title": "Snakebite Emergency First-Aid (Do's and Don'ts)",
+    "source_name": "National Rural First-Aid Protocol",
+    "version": "1.0.0",
+    "keywords": "snakebite snake bite саंप काटने সাপ কামড় سانپ کاٹنا 108 antivenom",
+    "chunks": [
+      "DO: Keep the person calm and still (movement spreads venom faster). Immobilize the bitten limb loosely with a splint at or slightly below heart level, remove tight rings/bangles, and rush immediately to the nearest hospital/PHC with anti-venom (call 108/112).",
+      "DO NOT: Never cut the wound, never try to suck out venom by mouth, never tie a tight tourniquet that stops blood flow, and never waste time on herbal/traditional remedies."
+    ]
+  },
+  {
+    "doc_key": "health-cuts-burns-hi",
+    "domain": "health",
+    "language": "hi",
+    "title": "मामूली कटने और जलने पर प्राथमिक उपचार",
+    "source_name": "प्राथमिक स्वास्थ्य देखभाल गाइड",
+    "version": "1.0.0",
+    "keywords": "जलने कटने खून बहना घाव burn cut bleeding first aid",
+    "chunks": [
+      "जलने पर: जले हुए हिस्से को तुरंत 15-20 मिनट तक साफ ठंडे (बर्फ नहीं) बहते पानी के नीचे रखें। घी, तेल, टूथपेस्ट या हल्दी न लगाएं और छाले न फोड़ें।",
+      "कटने पर: साफ कपड़े से हल्का दबाव डालकर खून रोकें और साफ पानी से धोएं। यदि खून न रुके, घाव गहरा हो, या लोहे से चोट लगी हो तो तुरंत स्वास्थ्य केंद्र (PHC) में दिखाएं।"
+    ]
+  }
+]

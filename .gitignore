@@ -1,0 +1,29 @@
+# Heavy offline AI models & runtime user data (shared separately or downloaded via setup_models.py)
+backend/models/
+models/
+backend/data/
+data/
+*.onnx
+*.onnx.json
+*.safetensors
+*.bin
+*.db
+*.wav
+offline-ai-feedback-report.json
+
+# Node dependencies (keep frontend/dist built so friends don't need Node.js to run updates)
+frontend/node_modules/
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+*.tsbuildinfo
+
+# IDE / OS junk
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,10 @@
+{
+  "name": "Offline Regional Voice & Text AI",
+  "short_name": "Offline Regional AI",
+  "description": "Offline-first voice and text assistant in Hindi, English, Bengali, and Urdu.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f8f5",
+  "theme_color": "#0f5132",
+  "icons": []
+}
