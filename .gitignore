@@ -22,6 +22,7 @@ __pycache__/
 venv/
 *.egg-info/
 *.tsbuildinfo
+tools/
 
 # IDE / OS junk
 .DS_Store
