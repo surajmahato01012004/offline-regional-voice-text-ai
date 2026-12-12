@@ -6,7 +6,7 @@ from typing import Any
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-app = FastAPI(title="ApnaSathi Mock Sync Server", version="0.1.0")
+app = FastAPI(title="Offline Regional Voice & Text AI Mock Sync Server", version="0.1.0")
 
 RECEIVED_EVENTS: dict[str, dict[str, Any]] = {}
 
@@ -39,7 +39,7 @@ class SyncIngestRequest(BaseModel):
 
 @app.get("/health")
 async def health() -> dict[str, str]:
-    return {"status": "online", "service": "apnasathi-sync-mock"}
+    return {"status": "online", "service": "offline-regional-ai-sync-mock"}
 
 
 @app.post("/api/sync/ingest")

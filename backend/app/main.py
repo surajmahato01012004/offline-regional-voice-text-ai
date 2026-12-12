@@ -60,7 +60,7 @@ app.include_router(sync_router)
 
 @app.get("/health")
 async def health() -> dict[str, str]:
-    return {"status": "ok", "service": "apnasathi-backend", "profile": settings.profile}
+    return {"status": "ok", "service": "offline-regional-ai-backend", "profile": settings.profile}
 
 
 frontend_dist = BASE_DIR.parent / "frontend" / "dist"

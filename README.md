@@ -52,7 +52,7 @@
 ### Run Backend Tests
 ```powershell
 cd backend
-python -m pytest tests\test_apnasathi.py -v -p no:cacheprovider
+python -m pytest tests\test_assistant.py -v -p no:cacheprovider
 ```
 
 ### Rebuild Frontend Production Bundle
