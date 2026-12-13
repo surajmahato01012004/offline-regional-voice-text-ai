@@ -378,5 +378,32 @@ def test_export_feedback_endpoint(isolated_db: Path) -> None:
     assert data["outbox"]["pending_total"] >= 1
 
 
+def test_bengali_stt_postprocessing_and_conditioning() -> None:
+    import numpy as np
+    from app.services.stt_service import _condition_audio_for_whisper, _postprocess_transcript
+
+    # Silent clip should be flagged early
+    silent = np.zeros(8000, dtype=np.float32)
+    _, is_silent = _condition_audio_for_whisper(silent)
+    assert is_silent is True
+
+    # Quiet speech should be boosted and 50ms padded at both ends
+    quiet = np.full(8000, 0.05, dtype=np.float32)
+    conditioned, is_silent_speech = _condition_audio_for_whisper(quiet)
+    assert is_silent_speech is False
+    assert conditioned.size == 8000 + 1600
+
+    # Bengali phonetic repairs
+    repaired = _postprocess_transcript("বাচ্চা ডাইরি হোয়ছে, ঘরে কিভাবে ও আর এশ বানাম?", "bn")
+    assert "ডায়রিয়া" in repaired
+    assert "হয়েছে" in repaired
+    assert "ORS" in repaired
+    assert "বানাব" in repaired
+
+    study_repaired = _postprocess_transcript("পারশোনায় মন্ বশানোর তিন্টি শহজ উপায় বলো।", "bn")
+    assert "পড়াশোনায় মন বসানোর তিনটি সহজ উপায়" in study_repaired
+
+
+
 
 

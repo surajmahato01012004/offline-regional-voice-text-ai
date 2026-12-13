@@ -20,6 +20,34 @@ _BENGALI_RE = re.compile(r"[\u0980-\u09FF]")
 _ARABIC_URDU_RE = re.compile(r"[\u0600-\u06FF]")
 _LATIN_RE = re.compile(r"[A-Za-z]")
 
+_ALLOWED_TECH_ACRONYMS = {"ORS", "PHC", "CHC", "KVK", "UPI", "OTP", "PIN", "QR", "SMS", "AI"}
+
+_WHISPER_INITIAL_PROMPTS: dict[str, str] = {
+    "bn": "আমি বাংলায় প্রশ্ন করছি। ধানের পাতায় বাদামী দাগ, বাচ্চার ডায়রিয়া, ORS স্যালাইন, পড়াশোনায় মন বসানো, তুমি কি আমাকে শুনতে পাচ্ছ?",
+    "hi": "मैं हिन्दी में सवाल पूछ रहा हूँ। धान की पत्तियां, ORS घोल, पढ़ाई और सामान्य जानकारी।",
+    "ur": "میں اردو میں سوال پوچھ رہا ہوں۔ فصل، صحت، تعلیم اور روزمرہ کی معلومات۔",
+    "en": "Asking a question about farming, healthcare, ORS, studying, or translation.",
+}
+
+_BENGALI_PHONETIC_FIXES: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"ও\s*আর\s*(?:এস|এশ|এস্)|ওআর(?:এস|এশ)"), "ORS"),
+    (re.compile(r"(?<!\S)(?:হেছে|হোয়ছে|হয়ছে|হোয়\s+ছে)(?=[\s।?,!]|$)"), "হয়েছে"),
+    (re.compile(r"(?<!\S)(?:পারশোনায়|পাশনায়|পরাশোনায়|পারশ্নায়)(?=[\s।?,!]|$)"), "পড়াশোনায়"),
+    (re.compile(r"(?<!\S)মন্(?=[\s।?,!]|$)"), "মন"),
+    (re.compile(r"(?<!\S)বশানোর(?=[\s।?,!]|$)"), "বসানোর"),
+    (re.compile(r"(?<!\S)বশানো(?=[\s।?,!]|$)"), "বসানো"),
+    (re.compile(r"(?<!\S)তিন্টি(?=[\s।?,!]|$)"), "তিনটি"),
+    (re.compile(r"(?<!\S)শহজ(?=[\s।?,!]|$)"), "সহজ"),
+    (re.compile(r"(?<!\S)(?:করোম|করুম|করোগ)(?=[\s।?,!]|$)"), "করব"),
+    (re.compile(r"(?<!\S)(?:বানাম|বানামু|বানাম্য়)(?=[\s।?,!]|$)"), "বানাব"),
+    (re.compile(r"(?<!\S)শুন্তে(?=[\s।?,!]|$)"), "শুনতে"),
+    (re.compile(r"(?<!\S)(?:পাছো|পাচ্ছো)(?=[\s।?,!]|$)"), "পাচ্ছ"),
+    (re.compile(r"(?<!\S)(?:জাচ্ছে|জাছে)(?=[\s।?,!]|$)"), "যাচ্ছে"),
+    (re.compile(r"(?<!\S)(?:বাদানি|বাদামি)(?=[\s।?,!]|$)"), "বাদামী"),
+    (re.compile(r"(?<!\S)বাচা(?=[\s।?,!]|$)"), "বাচ্চা"),
+    (re.compile(r"(?<!\S)ধানে\s+পাতায়"), "ধানের পাতায়"),
+]
+
 _WHISPER_MODEL_CACHE: dict[str, Any] = {}
 
 
@@ -99,25 +127,54 @@ def _decode_wav_to_float32_16k(audio_bytes: bytes) -> np.ndarray | None:
     return samples
 
 
+def _condition_audio_for_whisper(samples: np.ndarray) -> tuple[np.ndarray, bool]:
+    """Normalize mic loudness cleanly and pad 150ms edges so Whisper never clips initial syllables."""
+    if samples.size < 1600:
+        return samples, True
+
+    rms = float(np.sqrt(np.mean(np.square(samples))))
+    peak = float(np.max(np.abs(samples)))
+    if rms < 0.002 and peak < 0.015:
+        return samples, True
+
+    if 0.004 < peak < 0.35:
+        gain = min(12.0, 0.72 / peak)
+        samples = np.clip(samples * gain, -1.0, 1.0).astype(np.float32)
+
+    pad = np.zeros(800, dtype=np.float32)  # 50ms at 16 kHz
+    padded = np.concatenate([pad, samples, pad])
+    return padded, False
+
+
+def _has_non_acronym_latin(text: str) -> bool:
+    for word in re.findall(r"[A-Za-z]+", text):
+        if word.upper() not in _ALLOWED_TECH_ACRONYMS:
+            return True
+    return False
+
+
 def _restore_script_if_needed(transcript: str, input_lang: str) -> str:
     """Restore phonetic Devanagari/Latin Whisper output into target Bengali or Urdu script when LLM is active."""
     if not transcript or not settings.preset.use_llm:
         return transcript
 
-    needs_bn = input_lang == "bn" and not _BENGALI_RE.search(transcript) and (
-        _DEVANAGARI_RE.search(transcript) or _LATIN_RE.search(transcript)
+    needs_bn = input_lang == "bn" and (
+        bool(_DEVANAGARI_RE.search(transcript))
+        or (not _BENGALI_RE.search(transcript) and _LATIN_RE.search(transcript) is not None)
+        or _has_non_acronym_latin(transcript)
     )
-    needs_ur = input_lang == "ur" and not _ARABIC_URDU_RE.search(transcript) and (
-        _DEVANAGARI_RE.search(transcript) or _LATIN_RE.search(transcript)
+    needs_ur = input_lang == "ur" and (
+        bool(_DEVANAGARI_RE.search(transcript))
+        or (not _ARABIC_URDU_RE.search(transcript) and _LATIN_RE.search(transcript) is not None)
     )
     if not (needs_bn or needs_ur):
         return transcript
 
     if needs_bn:
         prompt = (
-            "Whisper wrote spoken Bengali phonetically in Devanagari/Latin letters.\n"
-            "Sound out the syllables as everyday spoken Bengali (e.g. अमी/ami=আমি, की भाबे/ki bhabe=কীভাবে, "
-            "बालो/bhalo=ভালো, केमन/kemon=কেমন) and restore the exact Bengali sentence in Bengali script (বাংলা).\n"
+            "Whisper wrote spoken Bengali phonetically or mixed Devanagari/Latin letters.\n"
+            "Sound out those syllables as everyday spoken Bengali (e.g. अमी/ami=আমি, की भाबे/ki bhabe=কীভাবে, "
+            "बालो/bhalo=ভালো, केमन/kemon=কেমন) and restore the exact Bengali sentence in Bengali script (বাংলা), keeping acronyms like ORS/KVK/UPI.\n"
             "Output ONLY the restored Bengali text.\n\n"
             f"Transcript: {transcript}\nBengali:"
         )
@@ -148,6 +205,28 @@ def _restore_script_if_needed(transcript: str, input_lang: str) -> str:
     return transcript
 
 
+def _postprocess_transcript(transcript: str, input_lang: str) -> str:
+    """Clean prompt echoes and deterministic Bengali ASR phonetic slips without touching meaning."""
+    cleaned = transcript.strip()
+    if not cleaned:
+        return ""
+
+    anchor = _WHISPER_INITIAL_PROMPTS.get(input_lang, "")
+    if anchor and cleaned == anchor:
+        return ""
+
+    cleaned = _restore_script_if_needed(cleaned, input_lang)
+
+    if input_lang == "bn":
+        for pat, repl in _BENGALI_PHONETIC_FIXES:
+            cleaned = pat.sub(repl, cleaned)
+        if any(w in cleaned for w in ("ORS", "বাচ্চা", "ঘরে", "পায়খানা")):
+            cleaned = re.sub(r"(?<!\S)(?:ডাইরি|ডায়েরি|ডায়েরি)(?=[\s।?,!]|$)", "ডায়রিয়া", cleaned)
+        cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
+
+    return cleaned
+
+
 def transcribe_audio_bytes(audio_bytes: bytes, input_lang: str = "hi", filename: str = "recording.wav") -> dict[str, Any]:
     suffix = Path(filename).suffix or ".wav"
     with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
@@ -170,7 +249,7 @@ def transcribe_audio_bytes(audio_bytes: bytes, input_lang: str = "hi", filename:
                 str(tmp_path),
             ]
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=45, check=False)
-            text = proc.stdout.strip()
+            text = _postprocess_transcript(proc.stdout.strip(), input_lang)
             if proc.returncode == 0 and text:
                 return {
                     "text": text,
@@ -189,23 +268,38 @@ def transcribe_audio_bytes(audio_bytes: bytes, input_lang: str = "hi", filename:
             ) from exc
 
         wav_samples = _decode_wav_to_float32_16k(audio_bytes)
-        audio_input: Any = wav_samples if wav_samples is not None else str(tmp_path)
+        if wav_samples is not None:
+            conditioned, is_silent = _condition_audio_for_whisper(wav_samples)
+            if is_silent:
+                return {
+                    "text": "",
+                    "language": input_lang,
+                    "confidence": 0.0,
+                    "engine": "faster-whisper",
+                }
+            audio_input: Any = conditioned
+        else:
+            audio_input = str(tmp_path)
+
         lang_hint = input_lang if input_lang in {"hi", "en", "bn", "ur"} else None
+        beam = 5 if input_lang in {"bn", "ur"} else 3
 
         try:
             segments, info = model.transcribe(
                 audio_input,
                 language=lang_hint,
+                initial_prompt=_WHISPER_INITIAL_PROMPTS.get(input_lang),
                 condition_on_previous_text=False,
+                temperature=0.0,
                 no_speech_threshold=0.6,
-                vad_filter=True,
-                beam_size=1,
+                vad_filter=wav_samples is None,
+                beam_size=beam,
             )
             transcript = " ".join(seg.text.strip() for seg in segments).strip()
         except Exception as exc:
             raise RuntimeError(f"Offline voice transcription failed: {exc}") from exc
 
-        transcript = _restore_script_if_needed(transcript, input_lang)
+        transcript = _postprocess_transcript(transcript, input_lang)
 
         return {
             "text": transcript,

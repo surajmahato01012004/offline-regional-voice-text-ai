@@ -66,7 +66,7 @@ PROFILE_PRESETS: dict[StorageProfile, ProfilePreset] = {
         ollama_model=os.getenv("OLLAMA_FULL_MODEL", "qwen2.5:7b"),
         use_embeddings=True,
         embedding_model=os.getenv("OLLAMA_EMBED_MODEL", "bge-m3"),
-        whisper_model="small",
+        whisper_model=os.getenv("WHISPER_FULL_MODEL", "turbo"),
     ),
 }
 
