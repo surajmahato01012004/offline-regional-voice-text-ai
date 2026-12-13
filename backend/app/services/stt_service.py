@@ -19,8 +19,7 @@ _DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 _BENGALI_RE = re.compile(r"[\u0980-\u09FF]")
 _ARABIC_URDU_RE = re.compile(r"[\u0600-\u06FF]")
 _LATIN_RE = re.compile(r"[A-Za-z]")
-
-_ALLOWED_TECH_ACRONYMS = {"ORS", "PHC", "CHC", "KVK", "UPI", "OTP", "PIN", "QR", "SMS", "AI"}
+_REPEAT_WORD_LOOP_RE = re.compile(r"(\S+)(?:\s+\1){3,}")
 
 _WHISPER_INITIAL_PROMPTS: dict[str, str] = {
     "bn": "আমি বাংলায় প্রশ্ন করছি। ধানের পাতায় বাদামী দাগ, বাচ্চার ডায়রিয়া, ORS স্যালাইন, পড়াশোনায় মন বসানো, তুমি কি আমাকে শুনতে পাচ্ছ?",
@@ -78,13 +77,14 @@ def _get_faster_whisper_model(model_size: str) -> Any:
     if model_size not in _WHISPER_MODEL_CACHE:
         from faster_whisper import WhisperModel
 
+        optimal_threads = min(6, max(4, (os.cpu_count() or 6) // 2))
         local_turbo_dir = MODELS_DIR / "whisper" / "turbo-local"
         if model_size in {"turbo", "turbo-local"} and local_turbo_dir.exists():
             _WHISPER_MODEL_CACHE[model_size] = WhisperModel(
                 str(local_turbo_dir),
                 device="cpu",
                 compute_type="int8",
-                cpu_threads=max(4, os.cpu_count() or 4),
+                cpu_threads=optimal_threads,
                 local_files_only=True,
             )
         else:
@@ -92,10 +92,18 @@ def _get_faster_whisper_model(model_size: str) -> Any:
                 model_size,
                 device="cpu",
                 compute_type="int8",
-                cpu_threads=max(4, os.cpu_count() or 4),
+                cpu_threads=optimal_threads,
                 download_root=str(MODELS_DIR / "whisper"),
             )
     return _WHISPER_MODEL_CACHE[model_size]
+
+
+def preload_stt_model() -> None:
+    """Warm up Whisper weights at server startup so first Speak click is fast."""
+    try:
+        _get_faster_whisper_model(settings.preset.whisper_model)
+    except Exception:
+        pass
 
 
 def _decode_wav_to_float32_16k(audio_bytes: bytes) -> np.ndarray | None:
@@ -128,7 +136,7 @@ def _decode_wav_to_float32_16k(audio_bytes: bytes) -> np.ndarray | None:
 
 
 def _condition_audio_for_whisper(samples: np.ndarray) -> tuple[np.ndarray, bool]:
-    """Normalize mic loudness cleanly and pad 150ms edges so Whisper never clips initial syllables."""
+    """Normalize mic loudness cleanly and pad 50ms edges so Whisper never clips initial syllables."""
     if samples.size < 1600:
         return samples, True
 
@@ -146,35 +154,49 @@ def _condition_audio_for_whisper(samples: np.ndarray) -> tuple[np.ndarray, bool]
     return padded, False
 
 
-def _has_non_acronym_latin(text: str) -> bool:
-    for word in re.findall(r"[A-Za-z]+", text):
-        if word.upper() not in _ALLOWED_TECH_ACRONYMS:
-            return True
-    return False
+def _map_stray_devanagari_in_bengali(text: str) -> str:
+    """Fast 0ms ISCII offset fix when Whisper mixes single Devanagari consonants like 'बাচ্চা'."""
+    if not _BENGALI_RE.search(text) or not _DEVANAGARI_RE.search(text):
+        return text
+
+    out_chars: list[str] = []
+    for ch in text:
+        code = ord(ch)
+        if 0x0905 <= code <= 0x0939 or 0x093E <= code <= 0x094D or code in {0x0901, 0x0902, 0x0903, 0x0964}:
+            mapped = chr(code + 0x80)
+            if mapped == "ৰ":  # fallback
+                mapped = "র"
+            out_chars.append(mapped)
+        else:
+            out_chars.append(ch)
+    return "".join(out_chars)
+
+
+def _collapse_repetition_loops(text: str) -> str:
+    """Trim Whisper end-of-clip repetition loops like 'য়ায়ে য়ায়ে য়ায়ে...'."""
+    collapsed = _REPEAT_WORD_LOOP_RE.sub(r"\1", text).replace("\uFFFD", "")
+    return re.sub(r"\s{2,}", " ", collapsed).strip()
 
 
 def _restore_script_if_needed(transcript: str, input_lang: str) -> str:
-    """Restore phonetic Devanagari/Latin Whisper output into target Bengali or Urdu script when LLM is active."""
+    """Restore purely Devanagari/Latin Whisper output into Bengali or Urdu when zero target script is present."""
     if not transcript or not settings.preset.use_llm:
         return transcript
 
-    needs_bn = input_lang == "bn" and (
-        bool(_DEVANAGARI_RE.search(transcript))
-        or (not _BENGALI_RE.search(transcript) and _LATIN_RE.search(transcript) is not None)
-        or _has_non_acronym_latin(transcript)
+    needs_bn = input_lang == "bn" and not _BENGALI_RE.search(transcript) and (
+        _DEVANAGARI_RE.search(transcript) or _LATIN_RE.search(transcript)
     )
-    needs_ur = input_lang == "ur" and (
-        bool(_DEVANAGARI_RE.search(transcript))
-        or (not _ARABIC_URDU_RE.search(transcript) and _LATIN_RE.search(transcript) is not None)
+    needs_ur = input_lang == "ur" and not _ARABIC_URDU_RE.search(transcript) and (
+        _DEVANAGARI_RE.search(transcript) or _LATIN_RE.search(transcript)
     )
     if not (needs_bn or needs_ur):
         return transcript
 
     if needs_bn:
         prompt = (
-            "Whisper wrote spoken Bengali phonetically or mixed Devanagari/Latin letters.\n"
-            "Sound out those syllables as everyday spoken Bengali (e.g. अमी/ami=আমি, की भाबे/ki bhabe=কীভাবে, "
-            "बालो/bhalo=ভালো, केमन/kemon=কেমন) and restore the exact Bengali sentence in Bengali script (বাংলা), keeping acronyms like ORS/KVK/UPI.\n"
+            "Whisper wrote spoken Bengali phonetically in Devanagari/Latin letters.\n"
+            "Sound out the syllables as everyday spoken Bengali (e.g. अमी/ami=আমি, की भाबे/ki bhabe=কীভাবে, "
+            "बालो/bhalo=ভালো, केमन/kemon=কেমন) and restore the exact Bengali sentence in Bengali script (বাংলা).\n"
             "Output ONLY the restored Bengali text.\n\n"
             f"Transcript: {transcript}\nBengali:"
         )
@@ -194,7 +216,7 @@ def _restore_script_if_needed(transcript: str, input_lang: str) -> str:
                 "stream": False,
                 "options": {"temperature": 0.1, "num_predict": 120},
             },
-            timeout=12.0,
+            timeout=10.0,
         )
         resp.raise_for_status()
         restored = resp.json().get("response", "").strip().splitlines()[0].strip()
@@ -206,14 +228,17 @@ def _restore_script_if_needed(transcript: str, input_lang: str) -> str:
 
 
 def _postprocess_transcript(transcript: str, input_lang: str) -> str:
-    """Clean prompt echoes and deterministic Bengali ASR phonetic slips without touching meaning."""
-    cleaned = transcript.strip()
+    """Clean prompt echoes, repetition loops, stray Devanagari chars, and Bengali phonetic slips."""
+    cleaned = _collapse_repetition_loops(transcript.strip())
     if not cleaned:
         return ""
 
     anchor = _WHISPER_INITIAL_PROMPTS.get(input_lang, "")
     if anchor and cleaned == anchor:
         return ""
+
+    if input_lang == "bn":
+        cleaned = _map_stray_devanagari_in_bengali(cleaned)
 
     cleaned = _restore_script_if_needed(cleaned, input_lang)
 
@@ -282,7 +307,6 @@ def transcribe_audio_bytes(audio_bytes: bytes, input_lang: str = "hi", filename:
             audio_input = str(tmp_path)
 
         lang_hint = input_lang if input_lang in {"hi", "en", "bn", "ur"} else None
-        beam = 5 if input_lang in {"bn", "ur"} else 3
 
         try:
             segments, info = model.transcribe(
@@ -290,10 +314,18 @@ def transcribe_audio_bytes(audio_bytes: bytes, input_lang: str = "hi", filename:
                 language=lang_hint,
                 initial_prompt=_WHISPER_INITIAL_PROMPTS.get(input_lang),
                 condition_on_previous_text=False,
+                without_timestamps=True,
                 temperature=0.0,
-                no_speech_threshold=0.6,
-                vad_filter=wav_samples is None,
-                beam_size=beam,
+                compression_ratio_threshold=1.8,
+                max_new_tokens=96,
+                no_speech_threshold=0.55,
+                vad_filter=True,
+                vad_parameters={
+                    "threshold": 0.35,
+                    "min_speech_duration_ms": 120,
+                    "speech_pad_ms": 300,
+                },
+                beam_size=1,
             )
             transcript = " ".join(seg.text.strip() for seg in segments).strip()
         except Exception as exc:

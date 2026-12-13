@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from pathlib import Path
+import threading
 from typing import AsyncIterator
 
 from fastapi import FastAPI, Request
@@ -17,6 +18,7 @@ from app.config import BASE_DIR, ensure_directories, settings
 from app.db.database import init_db
 from app.db.repositories import get_sync_state
 from app.services.rag_service import ingest_kb_directory
+from app.services.stt_service import preload_stt_model
 
 
 @asynccontextmanager
@@ -27,6 +29,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     if saved_profile in {"light", "micro", "full"}:
         settings.profile = saved_profile  # type: ignore[assignment]
     ingest_kb_directory()
+    threading.Thread(target=preload_stt_model, daemon=True).start()
     yield
 
 
