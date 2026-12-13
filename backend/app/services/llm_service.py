@@ -403,6 +403,7 @@ async def generate_response_stream(
                         "model": model_name,
                         "messages": req_messages,
                         "stream": True,
+                        "keep_alive": "30m",
                         "options": {
                             "temperature": 0.25,
                             "top_p": 0.9,

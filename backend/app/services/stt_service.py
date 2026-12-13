@@ -22,8 +22,8 @@ _LATIN_RE = re.compile(r"[A-Za-z]")
 _REPEAT_WORD_LOOP_RE = re.compile(r"(\S+)(?:\s+\1){3,}")
 
 _WHISPER_INITIAL_PROMPTS: dict[str, str] = {
-    "bn": "আমি বাংলায় প্রশ্ন করছি। ধানের পাতায় বাদামী দাগ, বাচ্চার ডায়রিয়া, ORS স্যালাইন, পড়াশোনায় মন বসানো, তুমি কি আমাকে শুনতে পাচ্ছ?",
-    "hi": "मैं हिन्दी में सवाल पूछ रहा हूँ। धान की पत्तियां, ORS घोल, पढ़ाई और सामान्य जानकारी।",
+    "bn": "আমি বাংলায় কথা বলছি। ধানের পাতায় বাদামী দাগ, বেগুনের পাতায় পোকা, বাচ্চার ডায়রিয়া, ও আর এস, পড়াশোনা, তুমি কি আমাকে শুনতে পাচ্ছ?",
+    "hi": "मैं हिन्दी में सवाल पूछ रहा हूँ। धान की पत्तियां, ओ आर एस घोल, पढ़ाई और सामान्य जानकारी।",
     "ur": "میں اردو میں سوال پوچھ رہا ہوں۔ فصل، صحت، تعلیم اور روزمرہ کی معلومات۔",
     "en": "Asking a question about farming, healthcare, ORS, studying, or translation.",
 }
@@ -32,6 +32,8 @@ _BENGALI_PHONETIC_FIXES: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"ও\s*আর\s*(?:এস|এশ|এস্)|ওআর(?:এস|এশ)"), "ORS"),
     (re.compile(r"(?<!\S)(?:হেছে|হোয়ছে|হয়ছে|হোয়\s+ছে)(?=[\s।?,!]|$)"), "হয়েছে"),
     (re.compile(r"(?<!\S)(?:পারশোনায়|পাশনায়|পরাশোনায়|পারশ্নায়)(?=[\s।?,!]|$)"), "পড়াশোনায়"),
+    (re.compile(r"(?<!\S)বেগুনে(?=\s+(?:পাতায়|রোগ|পোকা|গাছ))"), "বেগুনের"),
+    (re.compile(r"(?:পকাধরেছে|পোকাধরেছে)"), "পোকা ধরেছে"),
     (re.compile(r"(?<!\S)মন্(?=[\s।?,!]|$)"), "মন"),
     (re.compile(r"(?<!\S)বশানোর(?=[\s।?,!]|$)"), "বসানোর"),
     (re.compile(r"(?<!\S)বশানো(?=[\s।?,!]|$)"), "বসানো"),
@@ -48,6 +50,7 @@ _BENGALI_PHONETIC_FIXES: list[tuple[re.Pattern[str], str]] = [
 ]
 
 _WHISPER_MODEL_CACHE: dict[str, Any] = {}
+_SUPPRESS_CACHE: dict[tuple[str, str], list[int]] = {}
 
 
 def get_stt_status() -> dict[str, Any]:
@@ -98,10 +101,38 @@ def _get_faster_whisper_model(model_size: str) -> Any:
     return _WHISPER_MODEL_CACHE[model_size]
 
 
+def _get_suppress_tokens(model: Any, model_size: str, input_lang: str) -> list[int]:
+    """Suppress non-target scripts (e.g. English/Devanagari tokens during Bengali voice input)."""
+    key = (model_size, input_lang)
+    if key in _SUPPRESS_CACHE:
+        return _SUPPRESS_CACHE[key]
+
+    pattern_map = {
+        "bn": re.compile(r"[A-Za-z\u0900-\u097F\u0600-\u06FF\u4E00-\u9FFF]"),
+        "hi": re.compile(r"[\u0980-\u09FF\u0600-\u06FF\u4E00-\u9FFF]"),
+        "ur": re.compile(r"[\u0900-\u097F\u0980-\u09FF\u4E00-\u9FFF]"),
+    }
+    pat = pattern_map.get(input_lang)
+    tok = getattr(model, "hf_tokenizer", None)
+    suppress = [-1]
+    if pat is not None and tok is not None:
+        max_tid = getattr(tok, "eot", None) or 50257
+        try:
+            for tid in range(min(50257, int(max_tid))):
+                decoded = tok.decode([tid])
+                if pat.search(decoded):
+                    suppress.append(tid)
+        except Exception:
+            pass
+    _SUPPRESS_CACHE[key] = suppress
+    return suppress
+
+
 def preload_stt_model() -> None:
-    """Warm up Whisper weights at server startup so first Speak click is fast."""
+    """Warm up Whisper weights and Bengali suppress mask at server startup so first Speak click is fast."""
     try:
-        _get_faster_whisper_model(settings.preset.whisper_model)
+        m = _get_faster_whisper_model(settings.preset.whisper_model)
+        _get_suppress_tokens(m, settings.preset.whisper_model, "bn")
     except Exception:
         pass
 
@@ -216,7 +247,7 @@ def _restore_script_if_needed(transcript: str, input_lang: str) -> str:
                 "stream": False,
                 "options": {"temperature": 0.1, "num_predict": 120},
             },
-            timeout=10.0,
+            timeout=4.0,
         )
         resp.raise_for_status()
         restored = resp.json().get("response", "").strip().splitlines()[0].strip()
@@ -307,12 +338,14 @@ def transcribe_audio_bytes(audio_bytes: bytes, input_lang: str = "hi", filename:
             audio_input = str(tmp_path)
 
         lang_hint = input_lang if input_lang in {"hi", "en", "bn", "ur"} else None
+        suppress_ids = _get_suppress_tokens(model, settings.preset.whisper_model, input_lang)
 
         try:
             segments, info = model.transcribe(
                 audio_input,
                 language=lang_hint,
                 initial_prompt=_WHISPER_INITIAL_PROMPTS.get(input_lang),
+                suppress_tokens=suppress_ids,
                 condition_on_previous_text=False,
                 without_timestamps=True,
                 temperature=0.0,

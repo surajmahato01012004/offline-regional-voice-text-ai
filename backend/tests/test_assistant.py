@@ -406,6 +406,7 @@ def test_bengali_stt_postprocessing_and_conditioning() -> None:
     # Collapse trailing repetition loops & repair single Devanagari char slips
     assert _postprocess_transcript("বাচ্চা বাচ্চা বাচ্চা বাচ্চা বাচ্চা", "bn") == "বাচ্চা"
     assert _postprocess_transcript("बাচ্চা ভালো আছে", "bn") == "বাচ্চা ভালো আছে"
+    assert _postprocess_transcript("বেগুনে পাতায় পকাধরেছে", "bn") == "বেগুনের পাতায় পোকা ধরেছে"
 
 
 
