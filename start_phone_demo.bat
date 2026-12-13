@@ -28,5 +28,5 @@ echo.
 echo Creating live HTTPS demo link (copy the https://...trycloudflare.com URL below and send on WhatsApp):
 echo Keep BOTH windows open while your friends are testing!
 echo.
-"%~dp0tools\cloudflared.exe" tunnel --url http://127.0.0.1:8000
+"%~dp0tools\cloudflared.exe" tunnel --protocol http2 --url http://127.0.0.1:8000
 pause
