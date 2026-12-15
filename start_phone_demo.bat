@@ -7,14 +7,16 @@ echo   Offline Regional Voice ^& Text AI - Phone Demo Tunnel
 echo ============================================================
 
 set "CF_BIN="
-if exist "tools\cloudflared.exe" (
-    set "CF_BIN=%~dp0tools\cloudflared.exe"
-) else (
-    where cloudflared >nul 2>&1 && for /f "delims=" %%I in ('where cloudflared') do set "CF_BIN=%%I"
+if exist "tools\cloudflared.exe" set "CF_BIN=%~dp0tools\cloudflared.exe"
+if not defined CF_BIN (
+    where cloudflared >nul 2>&1
+    if not errorlevel 1 (
+        for /f "delims=" %%I in ('where cloudflared') do set "CF_BIN=%%I"
+    )
 )
 
 if not defined CF_BIN (
-    echo [0/2] cloudflared.exe not found locally — downloading once (~38 MB)...
+    echo [0/2] Downloading cloudflared.exe once...
     if not exist "tools" mkdir "tools"
     curl.exe -L --progress-bar "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe" -o "tools\cloudflared.exe"
     if exist "tools\cloudflared.exe" set "CF_BIN=%~dp0tools\cloudflared.exe"
@@ -26,12 +28,11 @@ if not defined CF_BIN (
     exit /b 1
 )
 
-REM Ensure Ollama & local server are running
 set "OLLAMA_EXE="
-if exist "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" (
-    set "OLLAMA_EXE=%LOCALAPPDATA%\Programs\Ollama\ollama.exe"
-) else (
-    where ollama >nul 2>&1 && set "OLLAMA_EXE=ollama"
+if exist "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" set "OLLAMA_EXE=%LOCALAPPDATA%\Programs\Ollama\ollama.exe"
+if not defined OLLAMA_EXE (
+    where ollama >nul 2>&1
+    if not errorlevel 1 set "OLLAMA_EXE=ollama"
 )
 if defined OLLAMA_EXE start "" /B "%OLLAMA_EXE%" serve >nul 2>&1
 
@@ -39,9 +40,9 @@ start "Offline Regional AI Server" cmd /k "cd /d "%~dp0backend" && python -m uvi
 timeout /t 3 /nobreak >nul
 
 echo.
-echo Creating live HTTPS demo link (copy the https://...trycloudflare.com URL below and send on WhatsApp):
-echo Keep BOTH windows open while your friends are testing!
-echo NOTE: Highlight the link with your mouse and press Enter to copy (do NOT press Ctrl+C).
+echo Creating live HTTPS demo link. Send the https://...trycloudflare.com link below on WhatsApp:
+echo Keep BOTH windows open while testing!
+echo Tip: Drag mouse over the link and press Enter to copy. Do NOT press Ctrl+C.
 echo.
 "%CF_BIN%" tunnel --protocol http2 --url http://127.0.0.1:8000
 pause
