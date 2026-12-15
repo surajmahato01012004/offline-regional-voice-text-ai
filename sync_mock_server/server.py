@@ -29,7 +29,25 @@ DELTA_PACKS: dict[str, dict[str, Any]] = {
                 ],
             }
         ],
-    }
+    },
+    "stcet-campus-update-v1": {
+        "pack_id": "stcet-campus-update-v1",
+        "version": "1.0.0",
+        "records": [
+            {
+                "doc_key": "edu-stcet-hod-en",
+                "domain": "edu",
+                "language": "en",
+                "title": "St. Thomas College of Engineering and Technology — Computer Science H.O.D.",
+                "source_name": "Verified Campus Directory Pack",
+                "version": "1.0.0",
+                "keywords": "St. Thomas College of Engineering and Technology STCET Computer Science CSE H.O.D. HOD Head of Department Mousami Dutta Kidderpore Kolkata",
+                "chunks": [
+                    "The H.O.D. (Head of Department) of Computer Science at St. Thomas College of Engineering and Technology is Mousami Dutta."
+                ],
+            }
+        ],
+    },
 }
 
 

@@ -55,6 +55,16 @@ def test_kb_ingestion_and_multilingual_rag(isolated_db: Path) -> None:
     assert ur_res["grounded"] is True
     assert any(h["language"] == "ur" for h in ur_res["hits"])
 
+    # Remembered college HOD query
+    stcet_res = retrieve_context(
+        "Who is the H.O.D. of Computer Science in St. Thomas College of Engineering and Technology?",
+        domain="general",
+        preferred_lang="en",
+        db_path=isolated_db,
+    )
+    assert stcet_res["grounded"] is True
+    assert any("Mousami Dutta" in h["chunk_text"] for h in stcet_res["hits"])
+
 
 def test_missing_context_never_hangs(isolated_db: Path) -> None:
     res = retrieve_context("quantum superconducting qubit cooling", domain="agri", preferred_lang="en", db_path=isolated_db)
