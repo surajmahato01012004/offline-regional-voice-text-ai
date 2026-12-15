@@ -6,8 +6,22 @@ echo ============================================================
 echo   Offline Regional Voice ^& Text AI - Phone Demo Tunnel
 echo ============================================================
 
-if not exist "tools\cloudflared.exe" (
-    echo [ERROR] tools\cloudflared.exe not found.
+set "CF_BIN="
+if exist "tools\cloudflared.exe" (
+    set "CF_BIN=%~dp0tools\cloudflared.exe"
+) else (
+    where cloudflared >nul 2>&1 && for /f "delims=" %%I in ('where cloudflared') do set "CF_BIN=%%I"
+)
+
+if not defined CF_BIN (
+    echo [0/2] cloudflared.exe not found locally — downloading once (~38 MB)...
+    if not exist "tools" mkdir "tools"
+    curl.exe -L --progress-bar "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-windows-amd64.exe" -o "tools\cloudflared.exe"
+    if exist "tools\cloudflared.exe" set "CF_BIN=%~dp0tools\cloudflared.exe"
+)
+
+if not defined CF_BIN (
+    echo [ERROR] Could not find or download cloudflared.exe. Check your internet connection once and retry.
     pause
     exit /b 1
 )
@@ -27,6 +41,7 @@ timeout /t 3 /nobreak >nul
 echo.
 echo Creating live HTTPS demo link (copy the https://...trycloudflare.com URL below and send on WhatsApp):
 echo Keep BOTH windows open while your friends are testing!
+echo NOTE: Highlight the link with your mouse and press Enter to copy (do NOT press Ctrl+C).
 echo.
-"%~dp0tools\cloudflared.exe" tunnel --protocol http2 --url http://127.0.0.1:8000
+"%CF_BIN%" tunnel --protocol http2 --url http://127.0.0.1:8000
 pause

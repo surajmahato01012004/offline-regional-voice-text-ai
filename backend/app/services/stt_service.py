@@ -82,7 +82,7 @@ def _get_faster_whisper_model(model_size: str) -> Any:
 
         optimal_threads = min(6, max(4, (os.cpu_count() or 6) // 2))
         local_turbo_dir = MODELS_DIR / "whisper" / "turbo-local"
-        if model_size in {"turbo", "turbo-local"} and local_turbo_dir.exists():
+        if model_size in {"turbo", "turbo-local"} and (local_turbo_dir / "model.bin").exists():
             _WHISPER_MODEL_CACHE[model_size] = WhisperModel(
                 str(local_turbo_dir),
                 device="cpu",
@@ -91,12 +91,21 @@ def _get_faster_whisper_model(model_size: str) -> Any:
                 local_files_only=True,
             )
         else:
+            whisper_dir = MODELS_DIR / "whisper"
+            has_cached = whisper_dir.exists() and any(whisper_dir.glob("models--*"))
+            allow_dl = os.getenv("APNASATHI_ALLOW_LAZY_STT_DOWNLOAD", "0") == "1"
+            if not has_cached and not allow_dl:
+                raise RuntimeError(
+                    "Offline voice model is not downloaded in backend/models/whisper/ yet. "
+                    "Run 'python scripts/setup_models.py' once (or copy backend/models from USB), or type your question."
+                )
             _WHISPER_MODEL_CACHE[model_size] = WhisperModel(
                 model_size,
                 device="cpu",
                 compute_type="int8",
                 cpu_threads=optimal_threads,
-                download_root=str(MODELS_DIR / "whisper"),
+                download_root=str(whisper_dir),
+                local_files_only=has_cached and not allow_dl,
             )
     return _WHISPER_MODEL_CACHE[model_size]
 

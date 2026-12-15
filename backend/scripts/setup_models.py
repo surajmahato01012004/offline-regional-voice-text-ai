@@ -55,6 +55,23 @@ def pull_ollama_model(model: str = "gemma3:4b") -> None:
     subprocess.run([ollama_bin, "pull", model], check=False)
 
 
+def download_whisper_model(model_size: str = "turbo") -> None:
+    whisper_dir = BASE_DIR / "models" / "whisper"
+    whisper_dir.mkdir(parents=True, exist_ok=True)
+    if (whisper_dir / "turbo-local" / "model.bin").exists():
+        print("Whisper turbo-local already present in:", whisper_dir / "turbo-local")
+        return
+    try:
+        from faster_whisper import WhisperModel
+
+        print(f"Downloading offline Whisper '{model_size}' voice model (~1.6 GB) ...")
+        WhisperModel(model_size, device="cpu", compute_type="int8", download_root=str(whisper_dir))
+        print("Whisper model ready in:", whisper_dir)
+    except Exception as exc:
+        print(f"Could not download Whisper model automatically: {exc}")
+
+
 if __name__ == "__main__":
     pull_ollama_model()
     download_piper_voices()
+    download_whisper_model()
